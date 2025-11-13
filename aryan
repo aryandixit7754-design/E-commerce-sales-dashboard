@@ -1,0 +1,47 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+# Sample data (replace with real data from your e-commerce platform)
+data = {
+    'Date': pd.date_range(start='2023-01-01', periods=30, freq='D'),
+    'Revenue': [1000, 1200, 1100, 1300, 1400, 1500, 1600, 1700, 1800, 1900] * 3,
+    'Orders': [10, 12, 11, 13, 14, 15, 16, 17, 18, 19] * 3,
+    'Product': ['Widget A', 'Widget B', 'Widget C'] * 10,
+    'Region': ['North', 'South', 'East', 'West'] * 7 + ['North', 'South']
+}
+df = pd.DataFrame(data)
+
+# Streamlit app
+st.title("E-Commerce Sales Dashboard")
+
+# KPI Cards
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.metric("Total Revenue", f"${df['Revenue'].sum():,.0f}")
+with col2:
+    st.metric("Total Orders", df['Orders'].sum())
+with col3:
+    st.metric("Avg Order Value", f"${df['Revenue'].sum() / df['Orders'].sum():.2f}")
+
+# Sales Trend Chart
+st.subheader("Revenue Trend")
+fig_trend = px.line(df, x='Date', y='Revenue', title='Daily Revenue')
+st.plotly_chart(fig_trend)
+
+# Top Products Bar Chart
+st.subheader("Top Products by Revenue")
+product_revenue = df.groupby('Product')['Revenue'].sum().reset_index()
+fig_products = px.bar(product_revenue, x='Product', y='Revenue', title='Revenue by Product')
+st.plotly_chart(fig_products)
+
+# Sales by Region Pie Chart
+st.subheader("Sales by Region")
+region_sales = df.groupby('Region')['Revenue'].sum().reset_index()
+fig_region = px.pie(region_sales, values='Revenue', names='Region', title='Revenue Distribution')
+st.plotly_chart(fig_region)
+
+# Data Table
+st.subheader("Raw Data")
+st.dataframe(df)
